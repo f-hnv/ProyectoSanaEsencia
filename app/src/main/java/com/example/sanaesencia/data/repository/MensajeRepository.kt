@@ -1,22 +1,31 @@
 package com.example.sanaesencia.data.repository
-import android.content.Context
-import com.example.sanaesencia.data.local.entity.MensajeEntity
+import com.example.sanaesencia.data.remote.*
+import kotlinx.coroutines.CancellationException
 
-/** Bandeja académica entre cuentas del mismo dispositivo, sin transporte remoto. */
-class MensajeRepository(context: Context) {
-    private val cuenta = CuentaRepository(context)
-    private val dao = cuenta.db.centroDao()
-    suspend fun enviar(paciente: String, texto: String) {
-        val u = cuenta.actual() ?: error("Inicia sesión")
-        require(u.email == paciente || u.rol != "PACIENTE") { "No puedes escribir en otra conversación" }
-        require(dao.usuario(paciente)?.rol == "PACIENTE") { "Selecciona un paciente registrado" }
-        require(texto.trim().length in 1..2000) { "El mensaje debe tener entre 1 y 2000 caracteres" }
-        dao.insertarMensaje(MensajeEntity(pacienteEmail=paciente,remitenteEmail=u.email,
-            remitenteNombre=u.nombre,texto=texto.trim()))
+/** Mensajes del servidor. No confirma envíos utilizando la antigua bandeja local. */
+class MensajeRepository(private val api:MensajesApi=ConexionBackend.mensajes,
+    private val sesion:()->SesionBackend.Sesion?=SesionBackend::actual) {
+    private suspend fun <T> consultar(paciente:Long?=null,bloque:suspend (SesionBackend.Sesion)->T):T {
+        val s=sesion() ?: throw ErrorBackend(401,"Inicia sesión para ver tus mensajes")
+        require(paciente==null || paciente>0)
+        require(s.usuario.rol!="PACIENTE" || paciente==null || paciente==s.usuario.id) {"No puedes abrir otra conversación"}
+        val resultado=llamadaBackend {bloque(s)}
+        if(sesion()!=s) throw CancellationException("La sesión cambió")
+        return resultado
     }
-    fun observar(paciente: String): kotlinx.coroutines.flow.Flow<List<MensajeEntity>> = kotlinx.coroutines.flow.flow {
-        val u=cuenta.actual() ?: error("Inicia sesión")
-        require(u.email==paciente || u.rol!="PACIENTE"){"No puedes leer otra conversación"}
-        dao.mensajes(paciente).collect { emit(it) }
+    suspend fun conversaciones(despues:Long=0)=consultar {api.conversaciones(despues,it.autorizacion)}
+    suspend fun mensajes(paciente:Long,despues:Long?=null,antes:Long?=null)=consultar(paciente) {s ->
+        api.mensajes(paciente,despues,antes,s.autorizacion).also {lista ->
+            require(lista.all {it.pacienteId==paciente && it.id>0}) {"El servidor devolvió otra conversación"}
+        }
+    }
+    suspend fun enviar(paciente:Long,texto:String,envioId:String):MensajeRemoto {
+        val contenido=texto.trim()
+        require(contenido.length in 1..2000) {"El mensaje debe tener entre 1 y 2000 caracteres"}
+        java.util.UUID.fromString(envioId)
+        return consultar(paciente) {s -> api.enviar(paciente,MensajeSolicitud(contenido,envioId),s.autorizacion).also {
+            require(it.pacienteId==paciente && it.remitenteId==s.usuario.id && it.envioId==envioId && it.texto==contenido)
+                {"No se pudo verificar el mensaje enviado"}
+        }}
     }
 }

@@ -21,6 +21,10 @@ object ConexionBackend {
     fun crearReservas(url:String,clienteHttp:OkHttpClient=cliente):ReservasApi =
         retrofit(url,clienteHttp.newBuilder().retryOnConnectionFailure(false).build()).create(ReservasApi::class.java)
     val reservas:ReservasApi by lazy { crearReservas(BuildConfig.RESERVAS_API_URL) }
+    val mensajes:MensajesApi by lazy {
+        retrofit(BuildConfig.RESERVAS_API_URL,cliente.newBuilder().retryOnConnectionFailure(false).build())
+            .create(MensajesApi::class.java)
+    }
     private fun retrofit(url: String, clienteHttp: OkHttpClient) = Retrofit.Builder().baseUrl(url)
         .client(clienteHttp).addConverterFactory(GsonConverterFactory.create()).build()
     val usuarios: UsuariosApi by lazy { crearUsuarios(BuildConfig.USUARIOS_API_URL) }

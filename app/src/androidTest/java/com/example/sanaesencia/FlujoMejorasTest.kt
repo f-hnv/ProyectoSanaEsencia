@@ -21,7 +21,7 @@ class FlujoMejorasTest {
         compose.onNodeWithText("Ingresar").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty() }
     }
-    @Test fun perfilActualizaServidorYSalirBorraSesion() {
+    @Test fun actualizaPerfilYCierraSesion() {
         entrar()
         compose.onNodeWithTag("nav-perfil").performClick()
         compose.onNodeWithText("Nombre").performScrollTo().performTextReplacement("Actualizada")
@@ -37,7 +37,7 @@ class FlujoMejorasTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Ingresar").fetchSemanticsNodes().isNotEmpty() }
         assertNull(SesionBackend.actual())
     }
-    @Test fun claveIncorrectaNoAbreSesionNiUsaCacheRoom() {
+    @Test fun rechazaClaveIncorrecta() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         runBlocking { val repo=CuentaRepository(context); repo.entrar("paciente.fixture@example.com",backend.clave); repo.salir() }
         compose.onNodeWithText("Correo Electrónico").performTextInput("paciente.fixture@example.com")

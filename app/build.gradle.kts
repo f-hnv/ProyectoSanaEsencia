@@ -36,8 +36,8 @@ android {
         applicationId = "com.example.sanaesencia"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "USUARIOS_API_URL", literalJava(providers.gradleProperty("USUARIOS_API_URL").getOrElse("https://54.204.182.160/usuarios/")))

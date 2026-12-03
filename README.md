@@ -8,12 +8,12 @@ Grupo 4: **Felipe Andres Araya Henriquez** y **Antonia Sofia Munoz Pizarro**.
 
 ## APK y ejecución
 
-- Versión **1.3**, código 4, Android mínimo **7.0 / API 24**.
-- [Archivo APK firmado](entregables/SanaEsencia-1.3.apk).
-- Descarga: https://54.204.182.160/descargas/SanaEsencia-1.3.apk
-- SHA-256: `2f5094b11e9bad836021d4f4ce540a6273e9ca1b15bfd7c501c18c8b3e6759e5`.
+- Versión **1.4**, código 5, Android mínimo **7.0 / API 24**.
+- [Archivo APK firmado](entregables/SanaEsencia-1.4.apk).
+- Descarga: https://54.204.182.160/descargas/SanaEsencia-1.4.apk
+- SHA-256: `ecdb466a5b88656a97e187199d73f19a08eea5037ef66b0fd7380f3077a9ba20`.
 
-Descargar y abrir el APK. Sobre la 1.2, aceptar Actualizar sin desinstalar. Se requiere internet y AWS activo.
+Descargar y abrir el APK. Sobre una versión anterior con la misma firma, aceptar Actualizar sin desinstalar. Se requiere internet y AWS activo.
 
 Para ejecutar el código: abrir la carpeta raíz en Android Studio, instalar SDK API 37 y sincronizar. El wrapper usa Gradle 9.6.0 y el daemon JDK 25 configurado en el proyecto. Ejecutar `app` en un dispositivo API 24+. Registrar una cuenta propia; no se publica una contraseña administradora.
 
@@ -67,7 +67,7 @@ Proveedor externo: `GET https://trueway-directions2.p.rapidapi.com/FindDrivingRo
 
 Backend: [Sanaesencia-Microservicios](https://github.com/AMunozPSo/Sanaesencia-Microservicios), ramas `ms-usuarios`, `ms-catalogo` y `ms-reservas`.
 
-Room versión 5 conserva recursos locales y una copia del catálogo con vínculos explícitos de IDs. Las reservas nuevas pertenecen al servidor; el historial local se muestra aparte. Los mensajes de esta versión permanecen en cada dispositivo y no constituyen un chat entre teléfonos.
+Room versión 5 conserva recursos locales y una copia del catálogo con vínculos explícitos de IDs. Las reservas nuevas pertenecen al servidor; el historial local se muestra aparte. La versión 1.4 añade mensajería remota paciente-centro en MySQL, con acceso de administración y especialistas vinculados. El backend actualizado y la APK 1.4 se publicaron el 03/12/2026; las descargas 1.3 anteriores conservan la bandeja local. Ver [mensajería](docs/MENSAJERIA.md).
 
 ## Firma y pruebas
 

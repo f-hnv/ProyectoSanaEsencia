@@ -120,15 +120,23 @@ class CuentasYPerfilesTest {
         vm.onPasswordChange("Password2026!");vm.login(app){};esperar {vm.passwordError.value!=null}
         assertEquals("Credenciales incorrectas",vm.passwordError.value);assertFalse(vm.accesoConcedido.value)
     }
-    @Test fun mensajesSoloPuedenLeerseYEnviarseEnConversacionPropiaDelPaciente()=runBlocking {
+    @Test fun mensajesRespetanLaCuenta()=runBlocking {
         repo.entrar(usuario.correo,"Password2026!")
-        val mensajes=MensajeRepository(app);mensajes.enviar(usuario.correo," Hola ")
-        assertEquals("Hola",mensajes.observar(usuario.correo).first().single().texto)
-        try{mensajes.enviar("ajeno@example.com","Hola");fail()}catch(_:IllegalArgumentException){}
-        try{mensajes.observar("ajeno@example.com").first();fail()}catch(_:IllegalArgumentException){}
-        try{mensajes.enviar(usuario.correo," ");fail()}catch(_:IllegalArgumentException){}
-        val vm=modelo(MensajesViewModel(app));esperar {vm.usuario!=null};vm.escribir("Mensaje nuevo");vm.enviar()
-        esperar {vm.mensajes.size==2};assertEquals("",vm.texto)
+        val http=mockk<MensajesApi>()
+        val llave=java.util.UUID.randomUUID().toString()
+        val mensaje=MensajeRemoto(1,42,42,"Ana Prueba","PACIENTE","Hola","2026-12-03T12:00:00Z",llave)
+        coEvery {http.enviar(42,any(),any())} answers {
+            val envio=secondArg<MensajeSolicitud>();mensaje.copy(texto=envio.texto,envioId=envio.envioId)
+        }
+        coEvery {http.mensajes(42,any(),any(),any())} returns listOf(mensaje)
+        coEvery {http.conversaciones(any(),any())} returns emptyList()
+        val mensajes=MensajeRepository(http)
+        assertEquals("Hola",mensajes.enviar(42," Hola ",llave).texto)
+        try{mensajes.enviar(99,"Hola",llave);fail()}catch(_:IllegalArgumentException){}
+        try{mensajes.mensajes(99);fail()}catch(_:IllegalArgumentException){}
+        try{mensajes.enviar(42," ",llave);fail()}catch(_:IllegalArgumentException){}
+        val vm=modelo(MensajesViewModel(mensajes));vm.escribir("Mensaje nuevo");vm.enviar()
+        esperar {vm.mensajes.size==1};assertEquals("",vm.texto)
     }
     @Test fun administracionBuscaCuentaYGuardaVinculoVerificado()=runBlocking {
         SesionBackend.abrir(usuario.copy(id=1,rol="ADMIN"),"Password2026!")

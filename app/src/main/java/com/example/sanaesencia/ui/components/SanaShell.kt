@@ -85,7 +85,7 @@ fun SanaShell(nav:NavHostController,contenido:@Composable (UsuarioEntity?)->Unit
                     }
                     else -> Column(Modifier.fillMaxSize()) {
                         if (autenticada && com.example.sanaesencia.BuildConfig.DEBUG && usuario?.rol != "ADMIN") {
-                            Text("Las citas se guardan en el servidor. Los mensajes siguen disponibles solo en este dispositivo.",
+                            Text("Las citas y los mensajes se guardan en el servidor del centro.",
                                 Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=8.dp),
                                 style=MaterialTheme.typography.bodySmall)
                         }
